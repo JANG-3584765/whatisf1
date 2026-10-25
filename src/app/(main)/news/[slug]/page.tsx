@@ -36,7 +36,7 @@ interface Props {
 export default async function NewsDetailPage({ params }: Props) {
   const [{ slug }, session] = await Promise.all([params, auth()])
   const articleUrl = decodeNewsSlug(slug)
-  const isAdmin = session?.user?.email === process.env.ADMIN_EMAIL
+  const isAdmin = session?.user?.isAdmin === true
 
   const { data, error } = await supabase
     .from('news_translations')

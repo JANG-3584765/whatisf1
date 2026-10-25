@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { supabaseAdmin as supabase } from '@/lib/supabaseAdmin'
+import { isAdminEmail } from '@/lib/admin'
 
 // PATCH /api/news/translate
 // body: { articleUrl, titleKr, summaryKr, contentKr? }
 // 관리자 이메일만 허용
 export async function PATCH(req: NextRequest) {
   const session = await auth()
-  const adminEmail = process.env.ADMIN_EMAIL
-  if (!adminEmail || session?.user?.email !== adminEmail) {
+  if (!isAdminEmail(session?.user?.email)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
