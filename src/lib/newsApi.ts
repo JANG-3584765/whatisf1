@@ -1,3 +1,4 @@
+import { after } from 'next/server'
 import { supabaseAdmin } from './supabaseAdmin'
 
 export interface NewsItem {
@@ -183,7 +184,7 @@ export async function fetchF1News(): Promise<NewsItem[]> {
   if (raw.length === 0) return []
 
   // 3. Supabase에서 기존 기록 조회
-  const { data: cached } = await supabaseAdmin
+  const { data: cached, error: cachedError } = await supabaseAdmin
     .from('news_translations')
     .select('article_url, title_kr, summary_kr, image_url, is_published')
     .in('article_url', raw.map(n => n.link))
@@ -217,65 +218,72 @@ export async function fetchF1News(): Promise<NewsItem[]> {
     }))
   }
 
-  // 4. 새 기사만 삽입 (기존 번역 덮어쓰지 않음)
-  const newArticles = raw.filter(n => !rowMap.has(n.link))
-  if (newArticles.length > 0) {
-    await supabaseAdmin
-      .from('news_translations')
-      .upsert(
-        newArticles.map(n => ({
-          article_url:  n.link,
-          title_en:     n.titleEn,
-          summary_en:   n.summaryEn,
-          title_kr:     null,
-          summary_kr:   null,
-          image_url:    n.image ?? null,
-          source:       n.source,
-          pub_date:     n.pubDate,
-          is_published: true,
-        })),
-        { onConflict: 'article_url', ignoreDuplicates: true },
-      )
-  }
+  // DB 쓰기(4 ~ 4-3: 삽입·이미지 갱신·오래된 기사 삭제)는 응답을 보낸 뒤 after()에서 실행한다.
+  //    렌더링이 DB 쓰기를 기다리지 않고, ISR이라 실행 횟수도 재생성 주기(5분)마다 한 번으로 제한된다.
+  //    조회부터 실패했다면(DB 장애 등) 쓰기도 실패할 테니 건너뛴다.
+  if (!cachedError) {
+    after(async () => {
+      // 4. 새 기사만 삽입 (기존 번역 덮어쓰지 않음)
+      const newArticles = raw.filter(n => !rowMap.has(n.link))
+      if (newArticles.length > 0) {
+        await supabaseAdmin
+          .from('news_translations')
+          .upsert(
+            newArticles.map(n => ({
+              article_url:  n.link,
+              title_en:     n.titleEn,
+              summary_en:   n.summaryEn,
+              title_kr:     null,
+              summary_kr:   null,
+              image_url:    n.image ?? null,
+              source:       n.source,
+              pub_date:     n.pubDate,
+              is_published: true,
+            })),
+            { onConflict: 'article_url', ignoreDuplicates: true },
+          )
+      }
 
-  // 4-1. 기존 기사 중 image_url이 null이었는데 RSS에 이미지가 생긴 경우 업데이트
-  const imagePatchArticles = raw.filter(n => {
-    const row = rowMap.get(n.link)
-    return row && !row.image_url && n.image
-  })
-  if (imagePatchArticles.length > 0) {
-    await Promise.allSettled(
-      imagePatchArticles.map(n =>
-        supabaseAdmin.from('news_translations')
-          .update({ image_url: n.image })
-          .eq('article_url', n.link)
-          .is('image_url', null)
-      )
-    )
-  }
+      // 4-1. 기존 기사 중 image_url이 null이었는데 RSS에 이미지가 생긴 경우 업데이트
+      const imagePatchArticles = raw.filter(n => {
+        const row = rowMap.get(n.link)
+        return row && !row.image_url && n.image
+      })
+      if (imagePatchArticles.length > 0) {
+        await Promise.allSettled(
+          imagePatchArticles.map(n =>
+            supabaseAdmin.from('news_translations')
+              .update({ image_url: n.image })
+              .eq('article_url', n.link)
+              .is('image_url', null)
+          )
+        )
+      }
 
-  // 4-2. 기존 저해상도 이미지 URL을 고해상도로 업그레이드
-  const imageUpgradeArticles = raw.filter(n => {
-    const stored = rowMap.get(n.link)?.image_url
-    return stored && n.image && stored !== n.image
-  })
-  if (imageUpgradeArticles.length > 0) {
-    await Promise.allSettled(
-      imageUpgradeArticles.map(n =>
-        supabaseAdmin.from('news_translations')
-          .update({ image_url: n.image })
-          .eq('article_url', n.link)
-      )
-    )
-  }
+      // 4-2. 기존 저해상도 이미지 URL을 고해상도로 업그레이드
+      const imageUpgradeArticles = raw.filter(n => {
+        const stored = rowMap.get(n.link)?.image_url
+        return stored && n.image && stored !== n.image
+      })
+      if (imageUpgradeArticles.length > 0) {
+        await Promise.allSettled(
+          imageUpgradeArticles.map(n =>
+            supabaseAdmin.from('news_translations')
+              .update({ image_url: n.image })
+              .eq('article_url', n.link)
+          )
+        )
+      }
 
-  // 4-3. 미승인 기사 중 7일 이상 된 것 자동 삭제
-  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
-  await supabaseAdmin
-    .from('news_translations')
-    .delete()
-    .eq('is_published', false)
-    .lt('pub_date', sevenDaysAgo)
+      // 4-3. 미승인 기사 중 7일 이상 된 것 자동 삭제
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+      await supabaseAdmin
+        .from('news_translations')
+        .delete()
+        .eq('is_published', false)
+        .lt('pub_date', sevenDaysAgo)
+    })
+  }
 
   // 5. 최종 반환 (한국어 번역 있으면 사용, 없으면 영어 원문)
   return raw.map(n => {

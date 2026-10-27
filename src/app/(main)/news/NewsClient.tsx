@@ -56,12 +56,13 @@ interface EditState {
 }
 
 interface Props {
-  news:    NewsItem[]
-  isAdmin: boolean
+  news: NewsItem[]
 }
 
-export default function NewsClient({ news, isAdmin }: Props) {
+export default function NewsClient({ news }: Props) {
   const { data: session } = useSession()
+  // 서버(auth.ts session 콜백)에서 계산한 값. 페이지를 ISR로 캐시하기 위해 클라이언트에서 판단한다.
+  const isAdmin = session?.user?.isAdmin === true
   const router = useRouter()
 
   const [source,  setSource]  = useState('전체')
