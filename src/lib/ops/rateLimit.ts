@@ -2,9 +2,8 @@ import { createHash } from 'crypto'
 import { NextRequest } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 
-// feedback/route.ts에 있던 IP 해시 + 레이트리밋 로직을 일반화한 버전.
-// 아직 어디서도 안 쓰고 있음 — 테스트해보고 괜찮으면 feedback/route.ts,
-// news/react/route.ts 등에서 이걸 가져다 쓰도록 교체할 것.
+// IP 해시 + 레이트리밋 로직을 일반화한 버전.
+// 현재 feedback/route.ts에서 사용 중. 다른 쓰기 API(news/react 등)에도 적용 예정.
 
 export function hashIp(ip: string): string {
   return createHash('sha256').update(ip).digest('hex').slice(0, 32)
