@@ -1,3 +1,4 @@
+import { jolpicaFetch } from './jolpica'
 export const GP_NAMES: Record<string, string> = {
   'Australian Grand Prix':    '호주 GP',
   'Chinese Grand Prix':       '중국 GP',
@@ -135,12 +136,8 @@ export interface Race {
 
 export async function fetchSeasonRaces(year: number): Promise<Race[]> {
   const [racesRes, sprintRes] = await Promise.all([
-    fetch(`https://api.jolpi.ca/ergast/f1/${year}/races.json`, {
-      next: { revalidate: 86400 },
-    }),
-    fetch(`https://api.jolpi.ca/ergast/f1/${year}/sprint.json`, {
-      next: { revalidate: 86400 },
-    }),
+    jolpicaFetch(`${year}/races.json`, 86400),
+    jolpicaFetch(`${year}/sprint.json`, 86400),
   ])
 
   if (!racesRes.ok) throw new Error(`Failed to fetch ${year} F1 schedule`)

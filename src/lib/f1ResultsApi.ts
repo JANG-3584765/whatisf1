@@ -1,3 +1,4 @@
+import { jolpicaFetch } from './jolpica'
 import { GP_NAMES, CIRCUIT_NAMES, COUNTRY_CODES } from './f1Api'
 import { getDriverKrName, getConstructorKrName } from './f1StandingsApi'
 import { getTeamColor } from './teamColors'
@@ -224,10 +225,7 @@ function resolveTimeOrGap(status: string, time?: string): string {
 
 export async function fetchRaceResult(year: number, round: number): Promise<RaceResult | null> {
   try {
-    const res = await fetch(
-      `https://api.jolpi.ca/ergast/f1/${year}/${round}/results.json`,
-      { next: { revalidate: 3600 } },
-    )
+    const res = await jolpicaFetch(`${year}/${round}/results.json`, 3600)
     if (!res.ok) return null
 
     const data = await res.json()
@@ -379,10 +377,7 @@ async function fetchSessionResult<TRaw, TRow>(
   mapRow: (r: TRaw) => TRow,
 ): Promise<TRow[] | null> {
   try {
-    const res = await fetch(
-      `https://api.jolpi.ca/ergast/f1/${year}/${round}/${endpoint}.json`,
-      { next: { revalidate: 3600 } },
-    )
+    const res = await jolpicaFetch(`${year}/${round}/${endpoint}.json`, 3600)
     if (!res.ok) return null
     const data = await res.json()
     const race = data.MRData?.RaceTable?.Races?.[0]
@@ -507,10 +502,7 @@ export interface LastRaceMini {
 
 export async function fetchLastRacePodium(): Promise<LastRaceMini | null> {
   try {
-    const res = await fetch(
-      'https://api.jolpi.ca/ergast/f1/current/last/results.json',
-      { next: { revalidate: 3600 } },
-    )
+    const res = await jolpicaFetch('current/last/results.json', 3600)
     if (!res.ok) return null
     const data = await res.json()
     const race = data.MRData?.RaceTable?.Races?.[0]
@@ -539,10 +531,7 @@ function lapTimeToSeconds(time: string): number {
 
 export async function fetchCircuitLapRecord(circuitId: string): Promise<CircuitLapRecord | null> {
   try {
-    const res = await fetch(
-      `https://api.jolpi.ca/ergast/f1/circuits/${circuitId}/fastest/1/results.json?limit=200`,
-      { next: { revalidate: 86400 } },
-    )
+    const res = await jolpicaFetch(`circuits/${circuitId}/fastest/1/results.json?limit=100`, 86400)
     if (!res.ok) return null
     const data = await res.json()
     const races: {
@@ -710,10 +699,7 @@ export async function fetchRaceWeather(
 
 export async function fetchPitStops(year: number, round: number): Promise<PitStopMap | null> {
   try {
-    const res = await fetch(
-      `https://api.jolpi.ca/ergast/f1/${year}/${round}/pitstops.json?limit=100`,
-      { next: { revalidate: 3600 } },
-    )
+    const res = await jolpicaFetch(`${year}/${round}/pitstops.json?limit=100`, 3600)
     if (!res.ok) return null
 
     const data = await res.json()

@@ -1,3 +1,4 @@
+import { jolpicaFetch } from './jolpica'
 import { getTeamColor } from './teamColors'
 
 const DRIVER_KR_NAMES: Record<string, string> = {
@@ -1366,7 +1367,7 @@ async function fetchStandingsRaw<TRaw, TRow>(
 ): Promise<{ round: number; rows: TRow[] } | null> {
   try {
     const path = round != null ? `${year}/${round}/${kind}.json` : `${year}/${kind}.json`
-    const res = await fetch(`https://api.jolpi.ca/ergast/f1/${path}?limit=200`, { next: { revalidate: 3600 } })
+    const res = await jolpicaFetch(`${path}?limit=100`, 3600)
     if (!res.ok) return null
     const data = await res.json()
     const list = data.MRData?.StandingsTable?.StandingsLists?.[0]
@@ -1400,12 +1401,16 @@ interface JolpicaPodiumRace {
   Results?: JolpicaPodiumResult[]
 }
 
+// 시즌 전체 결과(약 500행)를 한 번에 받으면 Jolpica의 limit 100 제한에 잘려 앞쪽 몇 경기만 집계된다.
+// 그래서 1위·2위·3위 결과만 따로 받는다 (각각 경기 수만큼, 시즌당 최대 약 25행).
 async function fetchPodiumCounts(year: number): Promise<{ drivers: Record<string, number>; constructors: Record<string, number> } | null> {
   try {
-    const res = await fetch(`https://api.jolpi.ca/ergast/f1/${year}/results.json?limit=1000`, { next: { revalidate: 3600 } })
-    if (!res.ok) return null
-    const data = await res.json()
-    const races: JolpicaPodiumRace[] = data.MRData?.RaceTable?.Races ?? []
+    const responses = await Promise.all(
+      [1, 2, 3].map(pos => jolpicaFetch(`${year}/results/${pos}.json?limit=100`, 3600)),
+    )
+    if (responses.some(res => !res.ok)) return null
+    const pages = await Promise.all(responses.map(res => res.json()))
+    const races: JolpicaPodiumRace[] = pages.flatMap(data => data.MRData?.RaceTable?.Races ?? [])
     const drivers: Record<string, number> = {}
     const constructors: Record<string, number> = {}
     for (const race of races) {

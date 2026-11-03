@@ -1,3 +1,4 @@
+import { jolpicaFetch } from '@/lib/jolpica'
 import { getAllHighlightVideos } from '@/lib/youtubeApi'
 import { fetchLastRacePodium } from '@/lib/f1ResultsApi'
 import { fetchDriverStandings, fetchConstructorStandings } from '@/lib/f1StandingsApi'
@@ -53,10 +54,7 @@ interface JolpicaNextRace {
 
 async function fetchNextRaceMini(): Promise<NextRaceMini | null> {
   try {
-    const res = await fetch(
-      'https://api.jolpi.ca/ergast/f1/current/next.json',
-      { next: { revalidate: 3600 } },
-    )
+    const res = await jolpicaFetch('current/next.json', 3600)
     if (!res.ok) return null
     const data = await res.json()
     const race: JolpicaNextRace | undefined = data.MRData?.RaceTable?.Races?.[0]
