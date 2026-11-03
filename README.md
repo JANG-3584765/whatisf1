@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="https://f1-web-delta.vercel.app/images/common/logo.png" alt="WhatisF1 로고" width="140"/>
+<img src="public/images/common/logo.png" alt="WhatisF1 로고" width="140"/>
 
 # WhatisF1
 
 한국어로 보는 F1 정보 사이트
 
-[f1-web-delta.vercel.app](https://f1-web-delta.vercel.app)
+[whatisf1.vercel.app](https://whatisf1.vercel.app)
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
