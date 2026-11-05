@@ -5,7 +5,8 @@ import YoutubeThumbnail from '@/components/ui/YoutubeThumbnail'
 // F1 공식 폰트(Formula1 Display/Wide)는 라이선스가 없어 쓸 수 없어서 실제 F1 공식 사이트도 쓰는 오픈소스 폰트로 대체
 // (next/font/google로 이 컴포넌트에서만 자체 호스팅 — 이 파일만 쓰는 폰트라 layout.tsx 전역이 아닌 여기서 선언)
 // 한글엔 이 폰트에 글리프가 없어서 Pretendard로 자동 폴백되도록 순서를 둠
-const titilliumWeb = Titillium_Web({ weight: ['600', '700', '900'], subsets: ['latin'], display: 'swap' })
+// preload: false — 팀 카드는 기본 탭이 아닌 "팀 가이드" 탭에서만 보여서, 미리 받아 두면 안 쓰인 채로 브라우저 경고만 남는다
+const titilliumWeb = Titillium_Web({ weight: ['600', '700', '900'], subsets: ['latin'], display: 'swap', preload: false })
 const CARD_FONT = `${titilliumWeb.style.fontFamily}, 'Pretendard Variable', sans-serif`
 
 export default function TeamCard({ team }: { team: TeamGuide }) {

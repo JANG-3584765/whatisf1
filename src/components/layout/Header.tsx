@@ -74,6 +74,8 @@ export default function Header() {
           ) : (
             <Link
               href="/login"
+              // 로그인 페이지는 미리 불러올 필요가 없고, 미리 불러오면 로그인 버튼 아이콘이 안 쓰인 채 preload돼 경고가 남는다
+              prefetch={false}
               className="inline-flex items-center justify-center min-w-[44px] min-h-[44px]"
               aria-label="로그인"
             >
