@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
+import { Titillium_Web } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
@@ -11,6 +12,18 @@ const pretendard = localFont({
   display: 'swap',
   weight: '45 920',
   variable: '--font-pretendard',
+})
+
+// 가이드 팀 카드 전용 폰트지만 여기(전역)에서 선언한다.
+// TeamCard 안에서 선언하면 @font-face가 가이드 전용 CSS 파일로 분리되고,
+// 홈의 가이드 링크가 그 파일을 미리 받으면서 "preload했는데 안 씀" 경고가 뜬다.
+// 전역에 두면 @font-face(약 2KB)만 전역 CSS에 합쳐지고, 폰트 파일은 실제로 글자를 그릴 때만 받는다 (preload: false).
+const titilliumWeb = Titillium_Web({
+  weight: ['600', '700', '900'],
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-titillium',
 })
 
 const SITE_TITLE = 'WhatisF1'
@@ -46,7 +59,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="ko" suppressHydrationWarning className={pretendard.variable}>
+    <html lang="ko" suppressHydrationWarning className={`${pretendard.variable} ${titilliumWeb.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{__html: `
           try {
