@@ -21,9 +21,13 @@ interface Props {
   pubDate:     string
 }
 
+// 서버(UTC)와 브라우저(KST)가 같은 날짜를 그리도록 한국 시간으로 고정 (NewsClient와 같은 이유)
 function formatDate(iso: string) {
-  const d = new Date(iso)
-  return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric',
+  }).formatToParts(new Date(iso))
+  const get = (type: string) => parts.find(p => p.type === type)?.value ?? ''
+  return `${get('year')}. ${get('month')}. ${get('day')}.`
 }
 
 export default function NewsDetailClient({

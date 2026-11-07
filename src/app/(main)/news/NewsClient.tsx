@@ -32,22 +32,26 @@ async function fetchReactions(newsIds: string[]): Promise<ReactionMap> {
   return res.ok ? res.json() : {}
 }
 
+// 날짜·시간은 항상 한국 시간(Asia/Seoul) 기준으로 계산한다.
+// getDate()/getHours()는 실행 환경의 시간대를 따르는데, 서버(Vercel)는 UTC이고 브라우저는 KST라
+// 서버 HTML과 브라우저 화면의 "오늘" 기사·시각이 달라져 하이드레이션 에러(React #418)가 났다.
+// (홈 NewsPreviewSection, HighlightsClient도 같은 방식으로 Asia/Seoul을 고정해서 쓴다)
+const KST_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' })
+const KST_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+
 function isSameDay(a: Date, b: Date) {
-  return a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
+  // en-CA 형식은 "2026-12-24"처럼 나와서 문자열 비교로 같은 날인지 알 수 있다
+  return KST_DATE.format(a) === KST_DATE.format(b)
 }
 
 function getTargetDate(tab: DateTab): Date {
+  // 한국은 서머타임이 없어서 하루 = 24시간으로 빼도 정확하다
   const daysAgo = DATE_TABS.indexOf(tab)
-  const d = new Date()
-  d.setDate(d.getDate() - daysAgo)
-  return d
+  return new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000)
 }
 
 function formatTime(iso: string) {
-  const d = new Date(iso)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  return KST_TIME.format(new Date(iso))
 }
 
 interface EditState {
