@@ -57,10 +57,13 @@ export default function NewsPreviewSection({ news }: Props) {
               className="bg-[var(--card)] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-row sm:flex-col"
             >
               {item.image_url ? (
+                // loading="lazy": 없으면 React가 서버 렌더링 때 preload를 걸어서,
+                // 다른 페이지가 홈을 미리 불러올 때 이 이미지까지 받아 놓고 안 써서 브라우저 경고가 뜬다
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={item.image_url}
                   alt=""
+                  loading="lazy"
                   className="w-[72px] h-[72px] sm:w-full sm:h-auto sm:aspect-video object-cover object-top flex-shrink-0"
                 />
               ) : (

@@ -22,10 +22,12 @@ export default function HighlightsPreviewSection({ videos }: Props) {
             className="bg-[var(--card)] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-row sm:flex-col"
           >
             {video.thumbnailUrl ? (
+              // loading="lazy": NewsPreviewSection과 같은 이유 (홈 미리 불러오기 때 preload 경고 방지)
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={video.thumbnailUrl}
                 alt=""
+                loading="lazy"
                 className="w-[72px] h-[72px] sm:w-full sm:h-auto sm:aspect-video object-cover flex-shrink-0"
               />
             ) : (
