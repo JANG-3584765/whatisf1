@@ -297,6 +297,7 @@ export default function StandingsClient({ seasons, selectedSeason, drivers, cons
           <label className="flex flex-1 flex-col gap-1">
             <span className="text-xs font-black text-[var(--muted)]">시즌별 순위 검색</span>
             <input
+              name="q"
               value={trendQuery}
               onChange={event => setTrendQuery(event.target.value)}
               placeholder="예: 베르스타펜, Verstappen, 맥라렌, McLaren"
@@ -330,6 +331,7 @@ export default function StandingsClient({ seasons, selectedSeason, drivers, cons
         <label className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
           <span className="whitespace-nowrap">시즌</span>
           <select
+            name="season"
             value={selectedSeason}
             onChange={e => handleSeasonChange(Number(e.target.value))}
             className="rounded-md border border-[var(--border)] bg-[var(--input-bg)] px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"

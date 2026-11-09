@@ -344,6 +344,7 @@ export default function NewsClient({ news }: Props) {
                     <div className="flex flex-col gap-1">
                       <label className="text-[10px] font-semibold text-[var(--muted)]">한국어 제목</label>
                       <input
+                        name="titleKr"
                         type="text"
                         value={editValues.titleKr}
                         onChange={e => setEditValues(v => ({ ...v, titleKr: e.target.value }))}
@@ -356,6 +357,7 @@ export default function NewsClient({ news }: Props) {
                     <div className="flex flex-col gap-1">
                       <label className="text-[10px] font-semibold text-[var(--muted)]">한국어 요약</label>
                       <textarea
+                        name="summaryKr"
                         value={editValues.summaryKr}
                         onChange={e => setEditValues(v => ({ ...v, summaryKr: e.target.value }))}
                         placeholder="한국어 요약 입력..."

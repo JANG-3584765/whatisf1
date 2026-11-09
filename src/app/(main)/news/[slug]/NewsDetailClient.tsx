@@ -260,6 +260,7 @@ export default function NewsDetailClient({
           <div className="flex flex-col gap-1">
             <label className="text-[10px] font-semibold text-[var(--muted)]">한국어 제목</label>
             <input
+              name="titleKr"
               type="text"
               value={editValues.titleKr}
               onChange={e => setEditValues(v => ({ ...v, titleKr: e.target.value }))}
@@ -271,6 +272,7 @@ export default function NewsDetailClient({
           <div className="flex flex-col gap-1">
             <label className="text-[10px] font-semibold text-[var(--muted)]">한국어 요약</label>
             <textarea
+              name="summaryKr"
               value={editValues.summaryKr}
               onChange={e => setEditValues(v => ({ ...v, summaryKr: e.target.value }))}
               placeholder="한국어 요약..."
@@ -285,6 +287,7 @@ export default function NewsDetailClient({
               <span className="ml-1.5 font-normal opacity-60">(단락 구분은 빈 줄)</span>
             </label>
             <textarea
+              name="contentKr"
               value={editValues.contentKr}
               onChange={e => setEditValues(v => ({ ...v, contentKr: e.target.value }))}
               placeholder="한국어 기사 본문을 작성하세요..."

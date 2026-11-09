@@ -355,6 +355,7 @@ export default function RaceList({ races, year, seasons }: Props) {
         <div className="flex items-center gap-3 flex-shrink-0">
           <div className="relative">
             <select
+              name="season"
               value={year}
               onChange={e => router.push(`?season=${e.target.value}`)}
               className="appearance-none text-sm font-semibold bg-[var(--bg-2)] border border-[var(--border)] text-[var(--text)] rounded-lg pl-4 pr-9 py-2 cursor-pointer outline-none focus:border-[var(--accent)] transition-colors hover:border-[var(--accent)]"

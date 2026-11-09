@@ -309,6 +309,7 @@ export default function HighlightsClient({ videos, lastRace, topStandings, topCo
           <span className="shrink-0 text-[10px] font-black text-[var(--muted)] uppercase">시즌</span>
           <div className="shrink-0 w-px h-3 bg-[var(--border)]" />
           <select
+            name="season"
             value={selectedSeason}
             onChange={e => handleSeasonChange(e.target.value === 'all' ? 'all' : Number(e.target.value))}
             className={`${SEL_BASE} ${selectedSeason !== 'all' ? SEL_ACTIVE : SEL_IDLE}`}
@@ -342,6 +343,7 @@ export default function HighlightsClient({ videos, lastRace, topStandings, topCo
             <span className="shrink-0 text-[10px] font-black text-[var(--muted)] uppercase">유튜버</span>
             <div className="shrink-0 w-px h-3 bg-[var(--border)]" />
             <select
+              name="channel"
               value={selectedChannel}
               onChange={e => setSelectedChannel(e.target.value)}
               className={`${SEL_BASE} ${selectedChannel !== 'all' ? SEL_ACTIVE : SEL_IDLE}`}

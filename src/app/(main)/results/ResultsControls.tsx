@@ -43,6 +43,7 @@ export default function ResultsControls({
       <label className="flex-1 flex items-center gap-2 text-sm font-bold text-[var(--text)]">
         <span className="whitespace-nowrap">시즌</span>
         <select
+          name="season"
           value={localSeason}
           onChange={e => handleSeasonChange(Number(e.target.value))}
           className="w-full bg-[var(--input-bg)] border border-[var(--border)] rounded-md px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
@@ -56,6 +57,7 @@ export default function ResultsControls({
       <label className="flex-1 flex items-center gap-2 text-sm font-bold text-[var(--text)]">
         <span className="whitespace-nowrap">라운드</span>
         <select
+          name="round"
           value={selectedRound}
           onChange={e => handleRoundChange(Number(e.target.value))}
           className="w-full bg-[var(--input-bg)] border border-[var(--border)] rounded-md px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
