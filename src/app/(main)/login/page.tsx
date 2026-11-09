@@ -40,8 +40,10 @@ export default function LoginPage() {
                   type="submit"
                   className={`w-full py-3 flex items-center justify-center gap-2.5 rounded-md text-sm font-medium cursor-pointer ${provider.className}`}
                 >
+                  {/* loading="lazy": 없으면 React가 preload를 걸어서, 다른 페이지가 로그인 페이지를 미리 불러올 때
+                      이 아이콘까지 받아 놓고 안 써서 브라우저 경고가 뜬다 (화면에 보이는 아이콘은 lazy여도 바로 받음) */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={provider.icon} alt="" className="w-5 h-5" />
+                  <img src={provider.icon} alt="" loading="lazy" className="w-5 h-5" />
                   {provider.label}
                 </button>
               </form>
