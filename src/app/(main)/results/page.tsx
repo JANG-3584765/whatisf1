@@ -305,8 +305,13 @@ export default async function ResultsPage({
 }) {
   const params = await searchParams
   const selectedSeason = SEASONS.includes(Number(params.season)) ? Number(params.season) : SEASONS[0]
+  // 선택하지 않은 시즌의 일정은 드롭다운(시즌 전환 시 기본 라운드 계산)에만 쓰이므로,
+  // 그 요청이 실패해도 지금 보는 시즌의 결과 페이지 전체가 에러로 바뀌지 않게 빈 목록으로 둔다.
   const allRaces = Object.fromEntries(
-    await Promise.all(SEASONS.map(async s => [s, await fetchSeasonRaces(s)]))
+    await Promise.all(SEASONS.map(async s => [
+      s,
+      s === selectedSeason ? await fetchSeasonRaces(s) : await fetchSeasonRaces(s).catch(() => []),
+    ]))
   ) as Record<number, Race[]>
   const races = allRaces[selectedSeason]
   const selectedRound = races.some(race => race.round === Number(params.round))
